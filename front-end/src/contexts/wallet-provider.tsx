@@ -25,8 +25,20 @@ function resolveSelection(
 
 export function WalletProvider({ children }: { children: ReactNode }) {
   const { user } = useAuth()
+  const cachedId = getCachedWalletId()
   const [wallets, setWallets] = useState<Wallet[]>([])
-  const [selectedWallet, setSelectedWallet] = useState<Wallet | null>(null)
+  const [selectedWallet, setSelectedWallet] = useState<Wallet | null>(
+    cachedId
+      ? {
+          id: cachedId,
+          name: '',
+          description: null,
+          ownerName: null,
+          memberCount: 0,
+          createdAt: '',
+        }
+      : null,
+  )
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState<string | null>(null)
 

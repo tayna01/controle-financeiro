@@ -49,7 +49,6 @@ export function Dashboard() {
   const [summary, setSummary] = useState<Summary | null>(null)
   const [transactions, setTransactions] = useState<Transaction[]>([])
   const [insight, setInsight] = useState<string | null>(null)
-  const [loadedWalletId, setLoadedWalletId] = useState<number | null>(null)
   const [failure, setFailure] = useState<Failure | null>(null)
 
   useEffect(() => {
@@ -60,7 +59,6 @@ export function Dashboard() {
         if (active) {
           setSummary(summaryData)
           setTransactions(transactionData)
-          setLoadedWalletId(walletId)
           setFailure(null)
           fetchInsights(walletId).then((data) => {
             if (active && data) setInsight(data)
@@ -102,7 +100,6 @@ export function Dashboard() {
             .then(([summaryData, transactionData]) => {
               setSummary(summaryData)
               setTransactions(transactionData)
-              setLoadedWalletId(walletId)
             })
             .catch(() => {})
           const verb =
@@ -123,7 +120,6 @@ export function Dashboard() {
     return () => controller.abort()
   }, [walletId, toast])
 
-  const walletReady = walletId !== null && loadedWalletId === walletId
   const walletFailure =
     walletId !== null && failure !== null && failure.walletId === walletId
 
@@ -138,38 +134,51 @@ export function Dashboard() {
         ]}
       />
 
-      {!walletId ? (
-        walletLoading ? (
-          <DashboardSkeleton />
-        ) : (
-          <Card className="p-6 text-sm text-muted" role="alert">
-            {walletError ??
-              'Nenhuma carteira selecionada. Escolha uma carteira no topo para visualizar o resumo.'}
-          </Card>
-        )
+      {!walletId && walletLoading ? (
+        <DashboardSkeleton />
+      ) : !walletId ? (
+        <Card className="p-6 text-sm text-muted" role="alert">
+          {walletError ??
+            'Nenhuma carteira selecionada. Escolha uma carteira no topo para visualizar o resumo.'}
+        </Card>
       ) : walletFailure ? (
         <Card className="p-6 text-sm text-muted" role="alert">
           {failure?.message}
         </Card>
-      ) : walletReady && summary ? (
+      ) : (
         <>
-          <SummaryCards
-            balance={summary.balance}
-            income={summary.totalIncome}
-            expense={summary.totalExpense}
-          />
+          {summary ? (
+            <SummaryCards
+              balance={summary.balance}
+              income={summary.totalIncome}
+              expense={summary.totalExpense}
+            />
+          ) : (
+            <div className="grid gap-4 md:grid-cols-3">
+              {Array.from({ length: 3 }, (_, index) => (
+                <Skeleton key={index} className="h-28 rounded-2xl" />
+              ))}
+            </div>
+          )}
           {insight && (
             <Card className="p-4 text-sm text-muted">
               <strong>Insight de IA:</strong> {insight}
             </Card>
           )}
           <div className="grid gap-6 lg:grid-cols-2">
-            <ExpenseChart transactions={transactions} />
-            <RecentTransactions transactions={transactions} />
+            {transactions.length > 0 ? (
+              <>
+                <ExpenseChart transactions={transactions} />
+                <RecentTransactions transactions={transactions} />
+              </>
+            ) : (
+              <>
+                <Skeleton className="h-72 rounded-2xl" />
+                <Skeleton className="h-72 rounded-2xl" />
+              </>
+            )}
           </div>
         </>
-      ) : (
-        <DashboardSkeleton />
       )}
     </div>
   )
