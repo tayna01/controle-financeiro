@@ -27,6 +27,7 @@ public class EmailService {
         return mailSender != null && fromAddress != null && !fromAddress.isBlank();
     }
 
+    @org.springframework.scheduling.annotation.Async
     public void sendSimple(String to, String subject, String text) {
         if (!isConfigured()) {
             log.warn("Email nao configurado; envio ignorado para {}", to);
@@ -41,6 +42,7 @@ public class EmailService {
         log.info("Email simples enviado para {}", to);
     }
 
+    @org.springframework.scheduling.annotation.Async
     public void sendHtml(String to, String subject, String html) {
         if (!isConfigured()) {
             log.warn("Email nao configurado; envio ignorado para {}", to);
