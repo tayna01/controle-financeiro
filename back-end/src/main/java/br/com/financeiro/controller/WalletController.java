@@ -116,7 +116,7 @@ public class WalletController {
         return walletEventPublisher.subscribe(id);
     }
 
-    @GetMapping("/reports/statement")
+    @GetMapping("/{id}/reports/statement")
     public ResponseEntity<byte[]> statement(@PathVariable Long id,
             @RequestParam(value = "startDate", required = false) LocalDate startDate,
             @RequestParam(value = "endDate", required = false) LocalDate endDate,
