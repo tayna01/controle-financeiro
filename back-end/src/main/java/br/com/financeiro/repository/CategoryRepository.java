@@ -17,7 +17,7 @@ public interface CategoryRepository extends JpaRepository<Category, Long> {
 
     Optional<Category> findByIdAndUserId(Long id, Long userId);
 
-    @Query("SELECT COUNT(c) > 0 FROM Category c WHERE c.user.id = :userId AND LOWER(c.name) = LOWER(:name) AND (:id IS NULL OR c.id <> :id)")
+    @Query("SELECT COUNT(c) > 0 FROM Category c WHERE c.user.id = :userId AND LOWER(c.name) = LOWER(:name) AND (CAST(:id AS long) IS NULL OR c.id <> :id)")
     boolean existsByUserIdAndNameIgnoreCase(@Param("userId") Long userId,
                                            @Param("name") String name,
                                            @Param("id") Long idToIgnore);
