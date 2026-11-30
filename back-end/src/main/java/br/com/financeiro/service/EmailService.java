@@ -55,7 +55,7 @@ public class EmailService {
             helper.setText(html, true);
             mailSender.send(mimeMessage);
             log.info("Email HTML enviado para {}", to);
-        } catch (MessagingException ex) {
+        } catch (Exception ex) {
             log.error("Falha ao enviar email HTML para {}", to, ex);
             throw new RuntimeException("Falha ao enviar e-mail", ex);
         }

@@ -149,16 +149,16 @@ public class AuthService implements UserDetailsService {
             token.setUsed(false);
             tokenRepository.save(token);
 
-            if (emailService.isConfigured()) {
-                String resetLink = frontendUrl + "/redefinir-senha/" + token.getToken();
-                String html = "<p>Ola " + user.getName() + ",</p>"
-                        + "<p>Para redefinir sua senha, acesse: <a href=\"" + resetLink + "\">" + resetLink + "</a></p>"
-                        + "<p>Este link expira em 1 hora.</p>";
-                try {
+            try {
+                if (emailService != null && emailService.isConfigured()) {
+                    String resetLink = frontendUrl + "/redefinir-senha/" + token.getToken();
+                    String html = "<p>Ola " + user.getName() + ",</p>"
+                            + "<p>Para redefinir sua senha, acesse: <a href=\"" + resetLink + "\">" + resetLink + "</a></p>"
+                            + "<p>Este link expira em 1 hora.</p>";
                     emailService.sendHtml(user.getEmail(), "Redefinição de senha", html);
-                } catch (Exception ex) {
-                    log.error("Falha ao enviar e-mail de redefinição de senha para {}", user.getEmail(), ex);
                 }
+            } catch (Exception ex) {
+                log.error("Falha ao enviar e-mail de redefinição de senha para {}", user.getEmail(), ex);
             }
 
             if (debugTokensEnabled) {
