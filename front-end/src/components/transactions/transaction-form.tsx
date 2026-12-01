@@ -77,6 +77,7 @@ export function TransactionForm({
   })
 
   const formType = useWatch({ control, name: 'type', defaultValue: 'expense' })
+  const formCategoryId = useWatch({ control, name: 'categoryId', defaultValue: '' })
 
   useEffect(() => {
     if (!open) return
@@ -207,6 +208,7 @@ export function TransactionForm({
             <div className="space-y-2 w-full">
               <Label htmlFor="transaction-category">Categoria</Label>
               <Select
+                value={formCategoryId}
                 onValueChange={(value) => setValue('categoryId', value)}
               >
                 <SelectTrigger id="transaction-category">
