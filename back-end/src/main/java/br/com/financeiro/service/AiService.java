@@ -69,8 +69,9 @@ public class AiService {
             return null;
         }
         try {
-            LocalDate start = startDate != null ? startDate : LocalDate.now().withDayOfMonth(1);
-            LocalDate end = endDate != null ? endDate : LocalDate.now();
+            int currentYear = LocalDate.now().getYear();
+            LocalDate start = startDate != null ? startDate : LocalDate.of(currentYear, 1, 1);
+            LocalDate end = endDate != null ? endDate : LocalDate.of(currentYear, 12, 31);
 
             walletAccessService.findWalletWithAccess(user, walletId);
             SummaryResponse summary = summaryService.summary(user, walletId, start, end);

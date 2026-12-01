@@ -20,8 +20,8 @@ export async function categorizeTransaction(
 
 export async function fetchInsights(
   walletId: number,
-  startDate?: string,
-  endDate?: string,
+  startDate: string = `${new Date().getFullYear()}-01-01`,
+  endDate: string = `${new Date().getFullYear()}-12-31`,
 ): Promise<string | null> {
   try {
     const { data } = await api.get<{ insight: string }> (
