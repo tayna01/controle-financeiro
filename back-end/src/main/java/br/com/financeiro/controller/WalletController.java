@@ -26,14 +26,11 @@ import br.com.financeiro.dto.MemberRoleRequest;
 import br.com.financeiro.dto.WalletRequest;
 import br.com.financeiro.dto.WalletResponse;
 import br.com.financeiro.entity.User;
-import br.com.financeiro.entity.Wallet;
 import br.com.financeiro.security.CurrentUserProvider;
 import br.com.financeiro.service.WalletAccessService;
 import br.com.financeiro.service.WalletEventPublisher;
-import br.com.financeiro.repository.TransactionRepository;
-import br.com.financeiro.report.CsvReportGenerator;
-import br.com.financeiro.report.PdfReportGenerator;
-import br.com.financeiro.report.ReportGenerator;
+import br.com.financeiro.service.ReportService;
+
 import br.com.financeiro.service.AiService;
 import br.com.financeiro.service.WalletService;
 import jakarta.validation.Valid;
@@ -55,7 +52,7 @@ public class WalletController {
     private WalletAccessService walletAccessService;
 
     @Autowired
-    private TransactionRepository transactionRepository;
+    private ReportService reportService;
 
     @Autowired
     private CurrentUserProvider currentUserProvider;
@@ -122,26 +119,13 @@ public class WalletController {
             @RequestParam(value = "endDate", required = false) LocalDate endDate,
             @RequestParam(value = "format", defaultValue = "csv") String format) {
         User user = currentUserProvider.getCurrentUser();
-        Wallet wallet = walletAccessService.findWalletWithAccess(user, id);
-
-        LocalDate start = startDate != null ? startDate : LocalDate.now().withDayOfMonth(1);
-        LocalDate end = endDate != null ? endDate : LocalDate.now();
-
-        var page = transactionRepository.listWithFilters(wallet.getId(), null, null, start, end,
-                org.springframework.data.domain.Pageable.unpaged());
-        java.util.List<br.com.financeiro.entity.Transaction> transactions = page.getContent();
-
-        ReportGenerator generator = "pdf".equalsIgnoreCase(format)
-                ? new PdfReportGenerator()
-                : new CsvReportGenerator();
-
-        byte[] content = generator.generate(wallet, transactions, start, end);
+        ReportService.ReportResult result = reportService.generate(user, id, startDate, endDate, format);
 
         return ResponseEntity.ok()
-                .contentType(org.springframework.http.MediaType.parseMediaType(generator.contentType()))
+                .contentType(org.springframework.http.MediaType.parseMediaType(result.contentType()))
                 .header(org.springframework.http.HttpHeaders.CONTENT_DISPOSITION,
-                        "attachment; filename=extrato." + generator.fileExtension())
-                .body(content);
+                        "attachment; filename=" + result.fileName())
+                .body(result.content());
     }
 
     @GetMapping("/{id}/insights")
@@ -149,9 +133,7 @@ public class WalletController {
             @RequestParam(value = "startDate", required = false) LocalDate startDate,
             @RequestParam(value = "endDate", required = false) LocalDate endDate) {
         User user = currentUserProvider.getCurrentUser();
-        LocalDate start = startDate != null ? startDate : LocalDate.now().withDayOfMonth(1);
-        LocalDate end = endDate != null ? endDate : LocalDate.now();
-        String insight = aiService.insights(user, id, start, end);
+        String insight = aiService.insights(user, id, startDate, endDate);
         if (insight == null) {
             return ResponseEntity.ok(Map.of("insight", ""));
         }
